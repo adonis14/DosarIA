@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { parsePublicTestCases } from "@/server/monitoring/public-test";
 
 /**
  * Server-only environment. Nothing here is prefixed NEXT_PUBLIC_, so none of
@@ -26,7 +27,7 @@ const schema = z
     SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
     /** Secret (service-role) key: used ONLY by src/lib/supabase/admin.ts. */
     SUPABASE_SECRET_KEY: z.string().min(20).optional(),
-    COURT_DATA_PROVIDER: z.enum(["mock", "portaljust_soap"]).default("mock"),
+    COURT_DATA_PROVIDER: z.enum(["mock", "portaljust_soap", "portaljust_http_test"]).default("mock"),
     MOCK_COURT_ANCHOR_DATE: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -36,6 +37,8 @@ const schema = z
     PORTAL_JUST_INTEGRATION_APPROVED: bool,
     PORTAL_JUST_MIN_INTERVAL_MINUTES: z.coerce.number().int().min(15).max(1440).default(60),
     PORTAL_JUST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60000).default(15000),
+    /** Local public-data test mode only: the exact cases that may be requested ("number@court;..."). */
+    PORTAL_PUBLIC_TEST_CASES: z.string().max(2000).optional(),
     /** Automatic checks. Off unless explicitly enabled; see src/server/monitoring/scheduler.ts. */
     SCHEDULED_CHECKS_ENABLED: bool,
     /** Shared secret the timer sends to the scheduler endpoint (Bearer token, at least 32 characters). */
@@ -49,6 +52,18 @@ const schema = z
   .superRefine((env, ctx) => {
     if (env.SCHEDULED_CHECKS_ENABLED && !env.SCHEDULER_SECRET) {
       ctx.addIssue({ code: "custom", path: ["SCHEDULER_SECRET"], message: "required when SCHEDULED_CHECKS_ENABLED=true" });
+    }
+    if (env.COURT_DATA_PROVIDER === "portaljust_http_test") {
+      // Plain HTTP: this computer only, listed public cases only, manual checks only, no AI.
+      for (const key of ["APP_URL", "SUPABASE_URL"] as const) {
+        if (!isLocalHost(env[key])) ctx.addIssue({ code: "custom", path: [key], message: "must be local in test mode" });
+      }
+      for (const key of ["SCHEDULED_CHECKS_ENABLED", "AI_PROVIDER_ENABLED"] as const) {
+        if (env[key]) ctx.addIssue({ code: "custom", path: [key], message: "must be off in test mode" });
+      }
+      if (!parsePublicTestCases(env.PORTAL_PUBLIC_TEST_CASES)) {
+        ctx.addIssue({ code: "custom", path: ["PORTAL_PUBLIC_TEST_CASES"], message: "list 1-10 valid public cases" });
+      }
     }
     if (env.NODE_ENV !== "production") return;
     // Production must use HTTPS end to end (localhost is allowed for local `next start` runs).

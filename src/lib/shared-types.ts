@@ -36,4 +36,18 @@ export type ImportOutcome = {
   failed: { line: number; courtCaseNumber: string; reason: string }[];
 };
 
+export type CourtRecordHearing = { date: string; time: string | null; panel: string | null; solutionText: string | null };
+/** The last complete court record of a case. Party names are deliberately not part of it. */
+export type CourtRecord = {
+  /** Which source it came from, e.g. "mock". */
+  provider: string;
+  fetchedAt: string;
+  subject: string | null;
+  stage: string;
+  category: string | null;
+  lastModifiedAtSource: string | null;
+  /** Oldest first, as stored. */
+  hearings: CourtRecordHearing[];
+};
+
 export type MfaEnrollment = { factorId: string; qrCode: string; secret: string };

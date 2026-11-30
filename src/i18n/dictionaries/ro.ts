@@ -486,6 +486,8 @@ export const ro: Dictionary = {
       case_not_found_at_source: "Dosarul nu a fost găsit la sursă.",
       court_not_recognized: "Instanța nu a putut fi identificată în nomenclatorul portalului. Verificați denumirea instanței.",
       ambiguous_source_result: "Sursa a returnat mai multe dosare cu același număr; este necesară verificarea manuală.",
+      case_not_on_test_list: "Dosarul nu se află pe lista dosarelor publice aprobate pentru test, așa că nu s-a trimis nicio interogare.",
+      data_source_mismatch: "Dosarul are deja date dintr-o altă sursă (simulată sau reală). Pentru a nu le amesteca, nu s-a trimis nicio interogare.",
       source_http_error: "Sursa a răspuns cu o eroare neașteptată.",
     },
     audit: {
@@ -680,6 +682,28 @@ export const ro: Dictionary = {
     code: "Cod",
     verifySubmit: "Continuați",
     signOut: "Deconectare",
+  },
+
+  portalTest: {
+    banner:
+      "MOD DE TEST: date publice reale, printr-o conexiune nesecurizată. Datele pot fi modificate în timpul transmiterii. Nu adăugați dosare sau informații ale clienților.",
+    source:
+      "Sursă: portalul instanțelor (portalquery.just.ro), printr-o conexiune de test NESECURIZATĂ. Doar dosare publice de test; verificați totul pe portalul oficial.",
+    footer: "DosarIA (mod de test) · Date publice printr-o conexiune nesecurizată; pot fi greșite. Rezumatele nu constituie consultanță juridică.",
+  },
+
+  courtRecord: {
+    title: "Datele instanței",
+    savedOn: "Această versiune a fost salvată la {date}.",
+    subject: "Obiect",
+    stage: "Stadiu procesual",
+    category: "Materie",
+    sourceUpdated: "Ultima actualizare la sursă",
+    hearings: "Ședințe ({count})",
+    noHearings: "Sursa nu afișează nicio ședință.",
+    noOutcome: "Nicio soluție publicată.",
+    panel: "Complet",
+    showOlder: "Afișați ședințele mai vechi ({count})",
   },
 
   errors: {

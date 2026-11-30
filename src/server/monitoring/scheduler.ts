@@ -22,7 +22,7 @@ import { runScheduledCheck, type CheckDeps } from "./check-case";
 
 export type SchedulerRunResult =
   | { status: "ran"; claimed: number; recorded: number; notSaved: number; outcomes: Record<string, number> }
-  | { status: "skipped"; reason: "provider_not_approved" };
+  | { status: "skipped"; reason: "provider_not_approved" | "manual_checks_only" };
 
 export async function runDueChecks(opts: {
   limit: number;
@@ -31,6 +31,9 @@ export async function runDueChecks(opts: {
   deps?: CheckDeps;
 }): Promise<SchedulerRunResult> {
   const env = serverEnv();
+  if (env.COURT_DATA_PROVIDER === "portaljust_http_test") {
+    return { status: "skipped", reason: "manual_checks_only" };
+  }
   if (env.COURT_DATA_PROVIDER === "portaljust_soap" && !env.PORTAL_JUST_INTEGRATION_APPROVED) {
     return { status: "skipped", reason: "provider_not_approved" };
   }

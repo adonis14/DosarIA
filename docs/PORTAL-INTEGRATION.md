@@ -1,7 +1,8 @@
 # portal.just.ro SOAP integration — findings and enablement gate
 
-Status (updated 2026-11-27): **implemented behind a disabled feature flag; NOT approved for use.**
+Status (updated 2026-11-30): **implemented behind a disabled feature flag; NOT approved for client use.**
 The mock provider remains the default. Nothing in the application polls the portal.
+A separate, local-only test mode can check listed **public** cases by hand over HTTP (§5a).
 
 ## 1. Evidence base
 
@@ -135,6 +136,25 @@ Activation requires **all** of the following:
 
 Optional settings: `PORTAL_JUST_MIN_INTERVAL_MINUTES` (15–1440, default 60)
 and `PORTAL_JUST_TIMEOUT_MS`.
+
+## 5a. Live test and public-data test mode (2026-11-30)
+
+**One validation run, 3 requests** (exit country US, Cloudflare location DEN):
+- HTTPS, with a made-up case number: **525** again.
+- HTTP, public hearing list (Tribunalul București, 2026-11-27): 200, 183 sessions, **1,161** entries. The documented
+  1,000-case cap on `CautareDosare` does not seem to apply to this list.
+- HTTP, one public case from that list: 200, parsed as **complete** (49 hearings, 46 summaries, 1 appeal).
+- HTTP access is therefore not limited to Romanian addresses in general. Access from a data centre, and HTTPS from
+  Romania, are untested.
+- New outcome seen: **"Încheiere"**. Like "Termen preschimbat" and "Alte soluţii", it is classified as "other", which
+  can open a ruling task. This needs the lawyer's decision; the code is unchanged.
+
+**Public-data test mode** (requested by the developer on 2026-11-30): `npm run portal:test`. It runs on this computer
+only, with listed public cases and manual checks only. See README and SECURITY.md §3. It does **not** meet any item in
+§7, and it does not change §2: client cases still need a secure connection.
+
+Requests now use the generic User-Agent `soap-client/1.0`. Agree on an identifying name with the operator before
+production use.
 
 ## 6. Data-protection findings
 

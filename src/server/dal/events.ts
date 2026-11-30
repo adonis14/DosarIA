@@ -1,5 +1,7 @@
 import "server-only";
+import { z } from "zod";
 import { logServerError } from "@/lib/errors";
+import type { CourtRecord } from "@/lib/shared-types";
 import { uuid } from "@/lib/validation";
 import type { AuthContext } from "@/server/context";
 
@@ -70,6 +72,44 @@ export async function getRecentEvents(ctx: AuthContext, limit = 10): Promise<Rec
     return [];
   }
   return (data ?? []) as RecentEventRow[];
+}
+
+/** Only the fields shown on the case page; party names are never read into the view. */
+const StoredRecordSchema = z.object({
+  subject: z.string().nullish().transform((v) => v ?? null),
+  stage: z.string(),
+  category: z.string().nullish().transform((v) => v ?? null),
+  lastModifiedAtSource: z.string().nullish().transform((v) => v ?? null),
+  hearings: z.array(
+    z.object({
+      date: z.string(),
+      time: z.string().nullish().transform((v) => v ?? null),
+      panel: z.string().nullish().transform((v) => v ?? null),
+      solutionText: z.string().nullish().transform((v) => v ?? null),
+    }),
+  ),
+});
+
+/** The last complete court record (RLS: readable cases only), or null if there is none. */
+export async function getLatestCourtRecord(ctx: AuthContext, caseId: string): Promise<CourtRecord | null> {
+  const id = uuid.safeParse(caseId);
+  if (!id.success) return null;
+  const { data, error } = await ctx.supabase
+    .from("case_snapshots")
+    .select("provider, fetched_at, data")
+    .eq("case_id", id.data)
+    .eq("completeness", "complete")
+    // Same order as the comparison baseline in check-case.ts.
+    .order("created_at", { ascending: false })
+    .order("fetched_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) {
+    logServerError("getLatestCourtRecord", error);
+    return null;
+  }
+  const parsed = StoredRecordSchema.safeParse(data?.data);
+  return data && parsed.success ? { provider: data.provider, fetchedAt: data.fetched_at, ...parsed.data } : null;
 }
 
 export type CheckScheduleRow = { next_check_at: string; reason: string };

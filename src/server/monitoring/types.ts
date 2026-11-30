@@ -25,8 +25,11 @@ export type ProviderSourceMetadata = {
   sourceReference: string | null;
   /** ISO timestamp at which the data was retrieved. */
   fetchedAt: string;
-  /** Transport used. Real providers MUST use "https". */
-  transport: "mock" | "https";
+  /**
+   * Transport used. Real providers MUST use "https". "http_public_test" is
+   * accepted only from the local public-data test provider (public-test.ts).
+   */
+  transport: "mock" | "https" | "http_public_test";
 };
 
 export type ProviderResult =
@@ -43,6 +46,7 @@ export type ProviderErrorCode =
   | "court_not_recognized"
   | "ambiguous_source_result"
   | "source_http_error"
+  | "case_not_on_test_list"
   | "invalid_response";
 
 export interface CourtDataProvider {

@@ -33,6 +33,9 @@ import {
  *   - responses larger than 5 MB are rejected.
  */
 
+/** Generic on purpose: requests do not name the product or the company. */
+const DEFAULT_USER_AGENT = "soap-client/1.0";
+
 export type PortalJustSoapConfig = {
   endpoint: string;
   /** Must only be set after the approval described in docs/PORTAL-INTEGRATION.md. */
@@ -48,7 +51,8 @@ export type PortalJustSoapConfig = {
 };
 
 export class PortalJustSoapProvider implements CourtDataProvider {
-  readonly id = "portaljust_soap";
+  readonly id: string = "portaljust_soap";
+  protected readonly transport: ProviderSourceMetadata["transport"] = "https";
   /** Enforced by the monitoring service BEFORE any request (nothing is recorded when too soon). */
   readonly minIntervalMs: number;
   private readonly config: PortalJustSoapConfig;
@@ -73,17 +77,19 @@ export class PortalJustSoapProvider implements CourtDataProvider {
     return (this.config.now ?? (() => new Date()))();
   }
 
-  private source(sourceReference: string | null): ProviderSourceMetadata {
-    return { provider: this.id, sourceReference, fetchedAt: this.now().toISOString(), transport: "https" };
+  protected source(sourceReference: string | null): ProviderSourceMetadata {
+    return { provider: this.id, sourceReference, fetchedAt: this.now().toISOString(), transport: this.transport };
+  }
+
+  /** Why no request may be sent; null when connecting is allowed. */
+  protected connectionProblem(): "insecure_transport_refused" | "provider_disabled" | null {
+    if (!PortalJustSoapProvider.isSecureEndpoint(this.config.endpoint)) return "insecure_transport_refused";
+    return this.config.integrationApproved ? null : "provider_disabled";
   }
 
   async fetchCase(query: CourtCaseQuery, signal?: AbortSignal): Promise<ProviderResult> {
-    if (!PortalJustSoapProvider.isSecureEndpoint(this.config.endpoint)) {
-      return { kind: "error", source: this.source(null), errorCode: "insecure_transport_refused" };
-    }
-    if (!this.config.integrationApproved) {
-      return { kind: "error", source: this.source(null), errorCode: "provider_disabled" };
-    }
+    const problem = this.connectionProblem();
+    if (problem) return { kind: "error", source: this.source(null), errorCode: problem };
 
     const institution = resolvePortalInstitution(query.courtName);
     if (!institution) {
@@ -131,7 +137,7 @@ export class PortalJustSoapProvider implements CourtDataProvider {
         headers: {
           "Content-Type": "text/xml; charset=utf-8",
           SOAPAction: soapActionFor("CautareDosare"),
-          "User-Agent": this.config.userAgent ?? "DosarIA/0.1 (Agora Origin; court-portal integration pilot)",
+          "User-Agent": this.config.userAgent ?? DEFAULT_USER_AGENT,
         },
         body: envelope,
         redirect: "error",

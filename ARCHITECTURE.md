@@ -241,6 +241,23 @@ concurrent double clicks, hit `UNIQUE (case_id, event_key)`.
   performs no network I/O, and returns `provider_disabled`. That result is
   recorded as a failed check, never as “no changes”.
 
+### Court record
+
+`getLatestCourtRecord()` reads the latest complete snapshot through the
+caller's RLS-scoped client and returns only the fields the case page shows. It
+never returns party lists. The card names the source of that snapshot, not the
+source that is currently configured.
+
+### Public-data test mode (development only)
+
+`PublicHttpTestProvider` extends the real provider with a fixed HTTP address
+and an exact list of public cases. It has its own id (`portaljust_http_test`)
+and transport label (`http_public_test`), which `check-case.ts` accepts only
+from that provider. If the last complete snapshot came from this mode and the
+current source is different (or the other way round), the check fails with
+`data_source_mismatch` and nothing is fetched. The scheduler claims no cases in
+this mode. See SECURITY.md §3 for the rules and limits.
+
 ### Scheduled checks
 
 Off unless `SCHEDULED_CHECKS_ENABLED=true`. A timer (host cron, or

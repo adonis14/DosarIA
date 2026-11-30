@@ -490,6 +490,8 @@ export const en = {
       case_not_found_at_source: "The case was not found at the source.",
       court_not_recognized: "The court could not be matched to the portal's list of courts. Check the court name.",
       ambiguous_source_result: "The source returned several cases with the same number; manual review is required.",
+      case_not_on_test_list: "This case is not on the list of approved public test cases, so nothing was requested.",
+      data_source_mismatch: "This case already has data from another source (simulated or real). To avoid mixing them, nothing was requested.",
       source_http_error: "The source responded with an unexpected error.",
     } as Record<string, string>,
     audit: {
@@ -684,6 +686,29 @@ export const en = {
     code: "Code",
     verifySubmit: "Continue",
     signOut: "Sign out",
+  },
+
+  /** Local test mode with public cases over plain HTTP (see public-test.ts). */
+  portalTest: {
+    banner:
+      "TEST MODE: real public court data over an unsecured connection. The data could be altered on the way. Do not add client cases or client information.",
+    source:
+      "Source: the courts' portal (portalquery.just.ro), over an UNSECURED test connection. Public test cases only; check everything on the official portal.",
+    footer: "DosarIA (test mode) · Public court data over an unsecured connection; it may be wrong. Summaries are not legal advice.",
+  },
+
+  courtRecord: {
+    title: "Court record",
+    savedOn: "This version was saved on {date}.",
+    subject: "Subject",
+    stage: "Stage",
+    category: "Category",
+    sourceUpdated: "Last updated at the source",
+    hearings: "Hearings ({count})",
+    noHearings: "The source lists no hearings.",
+    noOutcome: "No outcome published.",
+    panel: "Panel",
+    showOlder: "Show older hearings ({count})",
   },
 
   errors: {

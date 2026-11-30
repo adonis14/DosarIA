@@ -13,6 +13,7 @@ import { canonicalHash } from "./canonical";
 import { detectChanges, type DetectedEvent } from "./diff";
 import { normalizeCourtCase, type NormalizedCase } from "./normalize";
 import { getCourtDataProvider } from "./providers";
+import { PUBLIC_TEST_PROVIDER_ID } from "./public-test";
 import { planNextCheck, type Plan } from "./schedule";
 import type { CourtDataProvider, ProviderResult } from "./types";
 
@@ -134,7 +135,7 @@ async function performCheck(
     reader.from("monitoring_runs").select("id", { count: "exact", head: true }).eq("case_id", c.id),
     reader
       .from("case_snapshots")
-      .select("content_hash, data")
+      .select("content_hash, data, provider")
       .eq("case_id", c.id)
       .eq("completeness", "complete")
       // Order by OUR insertion time, not the provider-supplied (untrusted, possibly
@@ -184,6 +185,12 @@ async function performCheck(
 
   const keepPrevious = previous?.hearings ?? null;
 
+  // Public-test results and any other source's results are never compared in
+  // one case: that would invent changes. Nothing is fetched.
+  if (lastSnapshot && (lastSnapshot.provider === PUBLIC_TEST_PROVIDER_ID) !== (provider.id === PUBLIC_TEST_PROVIDER_ID)) {
+    return record({ outcome: "failed", errorCode: "data_source_mismatch", hearings: keepPrevious });
+  }
+
   let result: ProviderResult;
   try {
     result = await provider.fetchCase(
@@ -199,7 +206,8 @@ async function performCheck(
     return record({ outcome: "source_unavailable", errorCode: "source_unavailable", hearings: keepPrevious });
   }
   if (result.kind === "error") return record({ outcome: "failed", errorCode: result.errorCode, hearings: keepPrevious });
-  if (result.source.transport !== "mock" && result.source.transport !== "https") {
+  const publicTest = result.source.transport === "http_public_test" && provider.id === PUBLIC_TEST_PROVIDER_ID;
+  if (result.source.transport !== "mock" && result.source.transport !== "https" && !publicTest) {
     return record({ outcome: "failed", errorCode: "insecure_transport_refused", hearings: keepPrevious });
   }
 

@@ -213,6 +213,34 @@ the password alone gets no data at all, even through the API. Users who have
 not turned it on are unaffected. The local Supabase config enables TOTP; a
 hosted project must enable it as well (Authentication → Multi-Factor).
 
+## Court record and public-data test mode
+
+Each case page has **Datele instanței** (court record): subject, stage, category
+and every hearing with the court's wording, from the last complete check. Party
+lists are not shown. Court-written summaries can still name people.
+
+**Public-data test mode** (development only) tries the app with real public
+cases. The portal's HTTPS address fails (error 525), so this mode uses plain
+HTTP: the request can be read, and the answer changed, on the way. **Never use
+it for a client's case.**
+
+1. In `.env.local` (never committed), list 1–10 public cases, with the court's
+   official name:
+   `PORTAL_PUBLIC_TEST_CASES="1234/3/2026@Tribunalul București;55/211/2026@Judecătoria Cluj-Napoca"`
+   (made-up examples).
+2. Run `npm run build`, then `npm run portal:test`.
+3. Open http://127.0.0.1:3200. Use `127.0.0.1`, not `localhost`, so its sign-in
+   stays separate from the simulated demo's. Restart after changing the list.
+4. Add a listed case and press **Verifică actualizări**. The same case can be
+   checked again after 15 minutes. Compare the result with the official portal.
+
+The first check only saves a starting point. Later checks report a change only
+when the court publishes one. Cases not on the list are refused without
+contacting the portal, automatic checks stay off, and simulated and real
+results are never mixed in one case. The data stays in the local database.
+Delete it when the test is over, for example with `npm run db:reset`, which
+erases **everything** in the local database.
+
 ## Automatic checks (smart schedule)
 
 Off by default; cases are then checked only when someone presses the button.

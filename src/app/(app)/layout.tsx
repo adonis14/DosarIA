@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { Bell, LogOut, Scale } from "lucide-react";
+import { Bell, LogOut, Scale, TriangleAlert } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
 import { switchOrganizationAction } from "@/app/actions/organization";
 import { LanguageSwitcher } from "@/components/app/language-switcher";
 import { RoleBadge } from "@/components/app/status-badges";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { serverEnv } from "@/lib/env";
 import { requirePageContext } from "@/server/context";
 import { getUnreadNotificationCount } from "@/server/dal/notifications";
 
@@ -17,9 +18,20 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const { t } = ctx;
   const isAdmin = ctx.activeOrg?.role === "admin";
   const unread = await getUnreadNotificationCount(ctx);
+  const portalTest = serverEnv().COURT_DATA_PROVIDER === "portaljust_http_test";
 
   return (
     <div className="flex min-h-screen flex-col">
+      {portalTest && (
+        <div
+          role="note"
+          data-testid="portal-test-banner"
+          className="flex items-start justify-center gap-2 bg-amber-100 px-4 py-2 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100"
+        >
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>{t.portalTest.banner}</span>
+        </div>
+      )}
       <header className="border-b bg-background">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link href="/dashboard" className="flex items-center gap-2 font-semibold tracking-tight">
@@ -91,7 +103,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-      <footer className="border-t py-4 text-center text-xs text-muted-foreground">{t.footer.text}</footer>
+      <footer className="border-t py-4 text-center text-xs text-muted-foreground">{portalTest ? t.portalTest.footer : t.footer.text}</footer>
     </div>
   );
 }

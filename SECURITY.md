@@ -92,6 +92,23 @@ ownership audit query.
   included. Note text is never written to the audit log (only the note id and
   its visibility), to notifications, the calendar feed, server logs or an AI
   prompt.
+- **Public-data test mode** (`COURT_DATA_PROVIDER=portaljust_http_test`,
+  development only, see `src/server/monitoring/public-test.ts`): the only code
+  that uses plain HTTP to reach the portal from the app. HTTP gives no
+  confidentiality and no integrity, so it is for **public, non-client cases
+  only** and is not a step towards using HTTP in production.
+  - Settings are refused unless `APP_URL` and `SUPABASE_URL` are local,
+    automatic checks and AI are off, and the case list is valid.
+    `npm run portal:test` listens on 127.0.0.1 only. Starting the app another
+    way does not limit which network addresses it listens on.
+  - Only the exact cases (number and court) in `PORTAL_PUBLIC_TEST_CASES` are
+    requested, at a fixed address. The list is kept in `.env.local`, not in
+    Git. **The app cannot tell whether a listed case is a client's**: whoever
+    edits the list is responsible for that.
+  - Real and simulated results are never mixed in one case, and every page
+    shows a warning. The HTTPS-only provider still refuses HTTP.
+  - Real court summaries can contain personal data, and are stored in the local
+    database. Keep the test short and delete the data afterwards.
 - **Bulk import**: the browser reads the CSV as text; no file is uploaded or
   stored. The server re-parses and re-validates the text on preview and again
   on import (max 200,000 characters, 500 rows, rate-limited), and inserts

@@ -7,7 +7,7 @@
  *   PORTAL_LIVE_ALLOW_HTTP_FOR_PUBLIC_QUERY=1
  *
  * Safeguards:
- *  - At most 4 requests per run, ≥ 3 s apart, honest User-Agent.
+ *  - At most 4 requests per run, ≥ 3 s apart, generic User-Agent (no product or company name).
  *  - HTTP is used ONLY for queries that contain no client information: a court
  *    + a past date (CautareSedinte), then ONE case number taken from that
  *    public hearing list. No DosarIA case or client data is ever sent.
@@ -32,7 +32,7 @@ const ENABLED = process.env.PORTAL_LIVE_VALIDATION === "1";
 const ALLOW_HTTP = process.env.PORTAL_LIVE_ALLOW_HTTP_FOR_PUBLIC_QUERY === "1";
 const HTTPS_ENDPOINT = "https://portalquery.just.ro/query.asmx";
 const HTTP_ENDPOINT = "http://portalquery.just.ro/query.asmx";
-const USER_AGENT = "DosarIA/0.1 (Agora Origin; court-portal integration validation; low volume)";
+const USER_AGENT = "soap-client/1.0";
 const COURT = "TribunalulBUCURESTI";
 const MAX_REQUESTS = 4;
 

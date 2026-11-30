@@ -12,6 +12,7 @@ import { CaseLabelBadge } from "@/components/app/case-label-badge";
 import { CaseLabelsCard } from "@/components/app/case-labels-card";
 import { CaseNotesCard } from "@/components/app/case-notes-card";
 import { CopyableDraft } from "@/components/app/copyable-draft";
+import { CourtRecordCard } from "@/components/app/court-record-card";
 import { CourtText } from "@/components/app/court-text";
 import { EmptyState } from "@/components/app/page-header";
 import {
@@ -37,7 +38,13 @@ import { displayReminderText } from "@/lib/suggested-reminder";
 import { bucharestToday } from "@/lib/validation";
 import { isAdminOf, requireOrgPageContext, roleIn } from "@/server/context";
 import { canEditCase, getAuthorizedCase } from "@/server/dal/cases";
-import { getAuthorizedCaseEvents, getCaseCheckSchedule, getCaseMonitoringRuns, type CheckScheduleRow } from "@/server/dal/events";
+import {
+  getAuthorizedCaseEvents,
+  getCaseCheckSchedule,
+  getCaseMonitoringRuns,
+  getLatestCourtRecord,
+  type CheckScheduleRow,
+} from "@/server/dal/events";
 import { canCreateLabels, getLabelIdsForCases, listLabels } from "@/server/dal/labels";
 import { listCaseNotes } from "@/server/dal/notes";
 import { getCaseAlertStatus } from "@/server/dal/notifications";
@@ -49,6 +56,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT()).meta.caseDetail };
 }
 
+/** Says where court data comes from; provider ids are also the COURT_DATA_PROVIDER values. */
+function sourceText(provider: string, t: Dictionary): string {
+  if (provider === "portaljust_soap") return t.caseDetail.sourcePortal;
+  if (provider === "portaljust_http_test") return t.portalTest.source;
+  return t.caseDetail.sourceMock;
+}
+
 export default async function CaseDetailPage({ params }: PageProps<"/cases/[caseId]">) {
   const { caseId } = await params;
   const ctx = await requireOrgPageContext();
@@ -57,7 +71,7 @@ export default async function CaseDetailPage({ params }: PageProps<"/cases/[case
   // Same response for "does not exist" and "not yours".
   if (!c) notFound();
 
-  const [events, runs, schedule, reminders, members, alerts, followups, orgLabels, labelMap, notes] = await Promise.all([
+  const [events, runs, schedule, reminders, members, alerts, followups, orgLabels, labelMap, notes, record] = await Promise.all([
     getAuthorizedCaseEvents(ctx, c.id),
     getCaseMonitoringRuns(ctx, c.id),
     getCaseCheckSchedule(ctx, c.id),
@@ -68,6 +82,7 @@ export default async function CaseDetailPage({ params }: PageProps<"/cases/[case
     listLabels(ctx, c.organization_id),
     getLabelIdsForCases(ctx, [c.id]),
     listCaseNotes(ctx, c.id),
+    getLatestCourtRecord(ctx, c.id),
   ]);
   const assignedLabels = labelMap.get(c.id) ?? [];
 
@@ -124,7 +139,7 @@ export default async function CaseDetailPage({ params }: PageProps<"/cases/[case
           <CardHeader>
             <CardTitle>{t.caseDetail.monitoringTitle}</CardTitle>
             <CardDescription>
-              {serverEnv().COURT_DATA_PROVIDER === "portaljust_soap" ? t.caseDetail.sourcePortal : t.caseDetail.sourceMock}
+              {sourceText(serverEnv().COURT_DATA_PROVIDER, t)}
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
@@ -264,6 +279,9 @@ export default async function CaseDetailPage({ params }: PageProps<"/cases/[case
           </CardContent>
         </Card>
       </div>
+
+      {/* What the court published, from the source that record came from */}
+      {record && <CourtRecordCard record={record} sourceLabel={sourceText(record.provider, t)} t={t} locale={locale} />}
 
       {/* Internal notes and labels */}
       <div className="grid gap-6 lg:grid-cols-3">
