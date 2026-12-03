@@ -32,6 +32,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { label, type Dictionary, type Locale } from "@/i18n";
 import { getT } from "@/i18n/server";
 import { serverEnv } from "@/lib/env";
+import { eventLabelKey } from "@/lib/event-label";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { buildClientNote, type ClientNoteInput } from "@/lib/client-note";
 import { displayReminderText } from "@/lib/suggested-reminder";
@@ -391,7 +392,7 @@ export default async function CaseDetailPage({ params }: PageProps<"/cases/[case
               {events.map((e) => (
                 <li key={e.id} className="rounded-md border p-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline">{label(t.labels.eventType, e.event_type)}</Badge>
+                    <Badge variant="outline">{label(t.labels.eventType, eventLabelKey(e.event_type, e.details))}</Badge>
                     {e.requires_review && (
                       <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-900">
                         {t.caseDetail.humanReview}

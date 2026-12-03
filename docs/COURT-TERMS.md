@@ -91,7 +91,10 @@ Values marked * were seen on the live portal on 2026-11-23. The others are commo
 | Disjunge | Cases severed | | |
 
 **How DosarIA classifies an outcome today** (`classifySolution` in `src/server/monitoring/normalize.ts`):
-- Wording starting with "Amână" → postponement.
+- Wording starting with "Amână" → postponement. "Amână pronunțarea" is shown as **ruling postponed** ("Pronunțare
+  amânată") and any other postponement as **case adjourned** ("Cauză amânată"). Both mark the old date for review, and
+  neither opens a ruling task. For a postponed ruling, the next date is called only "the next date", because the source
+  does not say what it is for.
 - Wording containing admite, respinge, anulează, constată, hotărăște, soluționat, închide, încuviințează, dispune or obligă → ruling.
 - **Anything else → unclassified.** It is recorded as a ruling marked "Needs human review", and it opens a
   "communication date needed" task. This deliberately errs on the side of asking.

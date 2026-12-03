@@ -6,6 +6,7 @@ import { CheckOutcomeBadge } from "@/components/app/status-badges";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { label } from "@/i18n";
+import { eventLabelKey } from "@/lib/event-label";
 import { getT } from "@/i18n/server";
 import { daysUntil, formatDate, formatDateTime } from "@/lib/format";
 import { displayReminderText } from "@/lib/suggested-reminder";
@@ -98,7 +99,7 @@ export default async function DashboardPage() {
                   return (
                     <li key={e.id} className="py-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="outline">{label(t.labels.eventType, e.event_type)}</Badge>
+                        <Badge variant="outline">{label(t.labels.eventType, eventLabelKey(e.event_type, e.details))}</Badge>
                         {e.requires_review && (
                           <Badge variant="outline" className="border-amber-300 text-amber-800">
                             {t.dashboard.needsReview}

@@ -1,5 +1,5 @@
 import { canonicalHash } from "./canonical";
-import type { NormalizedCase, NormalizedHearing } from "./normalize";
+import { isRulingPostponed, type NormalizedCase, type NormalizedHearing } from "./normalize";
 
 /**
  * Change detection between two COMPLETE normalized snapshots.
@@ -92,6 +92,8 @@ export function detectChanges(
           previous_date: h.date,
           new_date: newHearing?.date ?? null,
           solution_text: h.solutionText,
+          // "ruling" = "Amână pronunțarea"; left out when the case itself was postponed.
+          ...(isRulingPostponed(h.outcomeLabel, h.solutionText) ? { postponed: "ruling" } : {}),
         },
         requiresReview: newHearing === null,
         suggestedReminderDate: newHearing?.date ?? null,

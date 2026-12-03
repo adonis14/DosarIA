@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { label, type Dictionary, type Locale } from "@/i18n";
 import { getT } from "@/i18n/server";
+import { eventLabelKey } from "@/lib/event-label";
 import { daysUntil, formatDate, formatDateTime } from "@/lib/format";
 import { displayReminderText } from "@/lib/suggested-reminder";
 import { cn } from "@/lib/utils";
@@ -215,7 +216,7 @@ function notificationText(n: NotificationRow, t: Dictionary, locale: Locale): st
     case "court_update":
       if (!e) return t.notifications.unavailable;
       return (
-        `${label(t.labels.eventType, e.event_type)}: ${locale === "en" && e.summary_en ? e.summary_en : e.summary_ro}` +
+        `${label(t.labels.eventType, eventLabelKey(e.event_type, e.details))}: ${locale === "en" && e.summary_en ? e.summary_en : e.summary_ro}` +
         (e.event_type === "decision_issued" ? ` ${t.notifications.decisionHint}` : "")
       );
     case "check_problem":

@@ -28,6 +28,10 @@ type Texts = {
   decisionNoText: (date: string) => string;
   decisionNext: string;
   postponed: (date: string) => string;
+  rulingPostponed: (date: string) => string;
+  /** Neutral: the court does not publish what the next date is for. */
+  nextDate: (date: string) => string;
+  noNextDate: string;
   nextHearing: (date: string) => string;
   noNewDate: string;
   courtWording: string;
@@ -47,6 +51,9 @@ const RO: Texts = {
   decisionNext:
     "Vom analiza hotărârea și vă vom comunica pașii următori. Termenul pentru o eventuală cale de atac curge, de regulă, de la comunicarea hotărârii; vă vom anunța când o primim.",
   postponed: (d) => `la termenul din ${d}, instanța a amânat judecarea cauzei.`,
+  rulingPostponed: (d) => `la termenul din ${d}, instanța a amânat pronunțarea.`,
+  nextDate: (d) => `Următoarea dată publicată este ${d}.`,
+  noNextDate: "Nu a fost publicată încă o dată nouă; vă vom anunța de îndată ce o aflăm.",
   nextHearing: (d) => `Următorul termen de judecată este ${d}.`,
   noNewDate: "Noul termen nu a fost încă publicat; vă vom anunța de îndată ce îl aflăm.",
   courtWording: "Soluția publicată de instanță:",
@@ -66,6 +73,9 @@ const EN: Texts = {
   decisionNext:
     "We will review the ruling and let you know the next steps. Any time limit for an appeal usually runs from the date the ruling is communicated; we will tell you when we receive it.",
   postponed: (d) => `at the hearing of ${d}, the court adjourned the case.`,
+  rulingPostponed: (d) => `at the hearing of ${d}, the court postponed its ruling.`,
+  nextDate: (d) => `The next published date is ${d}.`,
+  noNextDate: "A new date has not been published yet; we will let you know as soon as we have it.",
   nextHearing: (d) => `The next hearing is on ${d}.`,
   noNewDate: "The new hearing date has not been published yet; we will let you know as soon as we have it.",
   courtWording: "The court's published wording (in Romanian):",
@@ -102,7 +112,11 @@ export function buildClientNote(input: ClientNoteInput, lang: Locale): string | 
       break;
     }
     case "hearing_postponed":
-      opening(t.postponed(date(d.previous_date)) + " " + (d.new_date ? t.nextHearing(date(d.new_date)) : t.noNewDate));
+      if (d.postponed === "ruling") {
+        opening(t.rulingPostponed(date(d.previous_date)) + " " + (d.new_date ? t.nextDate(date(d.new_date)) : t.noNextDate));
+      } else {
+        opening(t.postponed(date(d.previous_date)) + " " + (d.new_date ? t.nextHearing(date(d.new_date)) : t.noNewDate));
+      }
       if (solution) body.push(`${t.courtWording} ${quote(solution, lang)}`);
       break;
     case "hearing_rescheduled":

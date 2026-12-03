@@ -241,6 +241,18 @@ concurrent double clicks, hit `UNIQUE (case_id, event_key)`.
   performs no network I/O, and returns `provider_disabled`. That result is
   recorded as a failed check, never as “no changes”.
 
+### Postponed case or postponed ruling
+
+Both are stored as `hearing_postponed`, because `record_monitoring_run` uses that
+type to mark the old date's reminder for review. `details.postponed = "ruling"`
+marks "Amână pronunțarea". The court's short outcome decides, and the longer text
+is used only if the short one does not say. Summaries and client notes read
+`details.postponed` directly; labels use `eventLabelKey()`.
+
+`outcomeLabel` (the short outcome) was added to saved hearings on 2026-12-02.
+Older records do not have it. Their next complete check saves a new snapshot, but
+`detectChanges()` does not compare this field, so it creates no update.
+
 ### Court record
 
 `getLatestCourtRecord()` reads the latest complete snapshot through the

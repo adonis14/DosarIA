@@ -153,6 +153,21 @@ and `PORTAL_JUST_TIMEOUT_MS`.
 only, with listed public cases and manual checks only. See README and SECURITY.md §3. It does **not** meet any item in
 §7, and it does not change §2: client cases still need a secure connection.
 
+**First real case checked in the app (2026-12-01, Romanian time):** one public administrative case, chosen by Agora
+Origin for this local test only. HTTPS (no case details) returned 525 again. Over HTTP, the case was saved as a
+complete record with 5 hearings and no party list. It still needs to be compared with the official portal page by a
+person. It showed that "Amână pronunțarea" was reported as a postponed case; this was fixed on 2026-12-02.
+
+**Second check (2026-12-03), after the hearing of 2026-12-02 at 14:00:** the portal's record had been updated at **16:21 the
+same day**, about 2 h 20 min after the hearing. That is much sooner than the "nightly" copy described in the terms, but
+it is one observation. The app recorded "Pronunțare amânată", marked the old date for review and alerted only the
+people working on the case. It created no ruling task. Every short outcome is now saved.
+
+- **Gap found:** no new hearing was listed yet, so the app says "no new date is shown". The court's text already
+  gave the next date. In this case, at three earlier postponed rulings, the date in the text was later listed as the
+  next hearing. Showing a date found in the court's text (not trusting it as a deadline) is a possible improvement, but
+  it needs a decision first.
+
 Requests now use the generic User-Agent `soap-client/1.0`. Agree on an identifying name with the operator before
 production use.
 

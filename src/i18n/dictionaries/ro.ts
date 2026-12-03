@@ -464,6 +464,7 @@ export const ro: Dictionary = {
       hearing_scheduled: "Termen nou",
       hearing_rescheduled: "Termen reprogramat",
       hearing_postponed: "Cauză amânată",
+      ruling_postponed: "Pronunțare amânată",
       decision_issued: "Soluție pronunțată",
       status_changed: "Stare modificată",
       stage_changed: "Stadiu procesual modificat",

@@ -106,7 +106,7 @@ can set it with `DEMO_PASSWORD=...`. To create additional users, sign up at
    | 3 | hearing moved by 7 days | *Termenul de judecată a fost reprogramat…* |
    | 4 | portal unreachable | *Sursă indisponibilă* (previous data kept) |
    | 5 | response without hearings | *Date incomplete* (not treated as a change) |
-   | 6 | hearing postponed, new date | *Cauză amânată* |
+   | 6 | ruling postponed ("Amână pronunțarea"), new date | *Pronunțare amânată* |
    | 7 | ruling + status “Soluționat” | *Soluție pronunțată*, *Stare modificată* |
    | 8 | appeal opened, new hearing | *Stadiu procesual modificat*, *Termen nou* |
    | 9+ | unchanged | *Nicio modificare* |
@@ -216,8 +216,9 @@ hosted project must enable it as well (Authentication → Multi-Factor).
 ## Court record and public-data test mode
 
 Each case page has **Datele instanței** (court record): subject, stage, category
-and every hearing with the court's wording, from the last complete check. Party
-lists are not shown. Court-written summaries can still name people.
+and every hearing with the court's short outcome (e.g. “Amână pronunţarea”) and
+its longer text, from the last complete check. Records saved before 2 December
+2026 show the short outcome after the next complete check. Party lists are not shown. Court-written summaries can still name people.
 
 **Public-data test mode** (development only) tries the app with real public
 cases. The portal's HTTPS address fails (error 525), so this mode uses plain

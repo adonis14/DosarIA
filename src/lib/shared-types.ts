@@ -36,7 +36,14 @@ export type ImportOutcome = {
   failed: { line: number; courtCaseNumber: string; reason: string }[];
 };
 
-export type CourtRecordHearing = { date: string; time: string | null; panel: string | null; solutionText: string | null };
+export type CourtRecordHearing = {
+  date: string;
+  time: string | null;
+  panel: string | null;
+  /** The court's short outcome; null if none, or if the record was saved before this was stored. */
+  outcomeLabel: string | null;
+  solutionText: string | null;
+};
 /** The last complete court record of a case. Party names are deliberately not part of it. */
 export type CourtRecord = {
   /** Which source it came from, e.g. "mock". */

@@ -31,13 +31,18 @@ export type NotificationRow = {
   read_at: string | null;
   check_outcome: CheckOutcome | null;
   cases: { court_case_number: string; title: string } | null;
-  case_events: { event_type: EventType; summary_ro: string; summary_en: string | null } | null;
+  case_events: {
+    event_type: EventType;
+    details: Record<string, string | null> | null;
+    summary_ro: string;
+    summary_en: string | null;
+  } | null;
   deadline_reminders: { title: string; description: string | null; due_date: string; origin: "manual" | "suggested" } | null;
 };
 
 const NOTIFICATION_COLUMNS = `id, kind, case_id, created_at, read_at, check_outcome,
   cases!notifications_case_fk ( court_case_number, title ),
-  case_events!notifications_event_fk ( event_type, summary_ro, summary_en ),
+  case_events!notifications_event_fk ( event_type, details, summary_ro, summary_en ),
   deadline_reminders!notifications_reminder_fk ( title, description, due_date, origin )`;
 
 /** Newest first, in the active organization. */

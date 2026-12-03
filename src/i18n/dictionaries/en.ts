@@ -468,6 +468,7 @@ export const en = {
       hearing_scheduled: "New hearing",
       hearing_rescheduled: "Hearing rescheduled",
       hearing_postponed: "Case adjourned",
+      ruling_postponed: "Ruling postponed",
       decision_issued: "Ruling issued",
       status_changed: "Status changed",
       stage_changed: "Procedural stage changed",

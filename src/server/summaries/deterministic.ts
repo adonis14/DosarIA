@@ -56,6 +56,13 @@ export function summarizeDeterministically(event: DetectedEvent): Omit<EventSumm
       const nextRo = fmt(roDate, d.new_date);
       const nextEn = fmt(enDate, d.new_date);
       const sol = quote(d.solution_text);
+      if (d.postponed === "ruling") {
+        // The source does not say what the next date is for, so neither do we.
+        return {
+          ro: `La termenul din ${prevRo} instanța a amânat pronunțarea${sol ? ` („${sol}”)` : ""}.${nextRo ? ` Următoarea dată afișată este ${nextRo}.` : " Nu este afișată încă o dată nouă."}`,
+          en: `At the hearing of ${prevEn} the court postponed its ruling${sol ? ` ("${sol}")` : ""}.${nextEn ? ` The next date shown is ${nextEn}.` : " No new date is shown yet."}`,
+        };
+      }
       return {
         ro: `La termenul din ${prevRo} instanța a amânat cauza${sol ? ` („${sol}”)` : ""}.${nextRo ? ` Noul termen este ${nextRo}.` : " Noul termen nu este încă afișat."}`,
         en: `At the hearing of ${prevEn} the court postponed the case${sol ? ` ("${sol}")` : ""}.${nextEn ? ` The new hearing date is ${nextEn}.` : " The new hearing date is not shown yet."}`,

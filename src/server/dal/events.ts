@@ -85,6 +85,7 @@ const StoredRecordSchema = z.object({
       date: z.string(),
       time: z.string().nullish().transform((v) => v ?? null),
       panel: z.string().nullish().transform((v) => v ?? null),
+      outcomeLabel: z.string().nullish().transform((v) => v ?? null),
       solutionText: z.string().nullish().transform((v) => v ?? null),
     }),
   ),

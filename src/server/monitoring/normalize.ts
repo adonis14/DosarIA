@@ -51,6 +51,9 @@ export type NormalizedHearing = {
   time: string | null;
   panel: string | null;
   solutionType: SolutionType | null;
+  /** The court's short outcome, exactly as published, e.g. "Amână pronunţarea". Missing from records saved before it was added. */
+  outcomeLabel?: string | null;
+  /** The court's longer text if published, otherwise the short outcome. */
   solutionText: string | null;
   documentReference: string | null;
   documentType: string | null;
@@ -85,6 +88,21 @@ export function classifySolution(text: string | null | undefined): SolutionType 
   return "other";
 }
 
+/**
+ * Was the RULING postponed ("Amână pronunțarea"), rather than the case ("Amână cauza")?
+ * The short outcome decides. The longer text is used only when the short
+ * outcome does not say what was postponed (e.g. just "Amână").
+ */
+export function isRulingPostponed(outcomeLabel: string | null | undefined, solutionText: string | null | undefined): boolean {
+  const plain = (s: string | null | undefined) =>
+    (s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const ruling = /^aman\w* (a )?pronunt/;
+  const label = plain(outcomeLabel);
+  if (ruling.test(label)) return true;
+  if (/^aman\w* (a )?(judecarea )?(cauz|judec)/.test(label)) return false;
+  return ruling.test(plain(solutionText));
+}
+
 function nullIfEmpty(value: string | null | undefined): string | null {
   if (value === undefined || value === null) return null;
   const trimmed = value.trim();
@@ -108,6 +126,7 @@ export function normalizeCourtCase(payload: unknown): NormalizeResult {
           time: h.ora ?? null,
           panel: nullIfEmpty(h.complet),
           solutionType: classifySolution(h.solutie),
+          outcomeLabel: nullIfEmpty(h.solutie),
           solutionText: nullIfEmpty(h.solutieSumar) ?? nullIfEmpty(h.solutie),
           documentReference: nullIfEmpty(h.numarDocument),
           documentType: nullIfEmpty(h.documentSedinta),

@@ -20,9 +20,17 @@ function Hearing({ h, t, locale }: { h: CourtRecordHearing; t: Dictionary; local
           </span>
         )}
       </p>
-      <p className="text-sm break-words whitespace-pre-wrap" lang={h.solutionText ? "ro" : undefined}>
-        {h.solutionText ?? <span className="text-muted-foreground">{t.courtRecord.noOutcome}</span>}
-      </p>
+      {h.outcomeLabel && (
+        <p className="text-sm font-medium" data-testid="court-outcome">
+          <CourtText value={h.outcomeLabel} />
+        </p>
+      )}
+      {h.solutionText && h.solutionText !== h.outcomeLabel && (
+        <p className="text-sm break-words whitespace-pre-wrap" lang="ro" data-testid="court-outcome-text">
+          {h.solutionText}
+        </p>
+      )}
+      {!h.outcomeLabel && !h.solutionText && <p className="text-sm text-muted-foreground">{t.courtRecord.noOutcome}</p>}
     </li>
   );
 }
