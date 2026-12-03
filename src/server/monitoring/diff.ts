@@ -1,4 +1,5 @@
 import { canonicalHash } from "./canonical";
+import { nextDateInCourtText } from "@/lib/court-text-date";
 import { isRulingPostponed, type NormalizedCase, type NormalizedHearing } from "./normalize";
 
 /**
@@ -94,6 +95,8 @@ export function detectChanges(
           solution_text: h.solutionText,
           // "ruling" = "Amână pronunțarea"; left out when the case itself was postponed.
           ...(isRulingPostponed(h.outcomeLabel, h.solutionText) ? { postponed: "ruling" } : {}),
+          // Not listed yet, but written in the court's text: information only, never a reminder.
+          ...(newHearing ? {} : { text_date: nextDateInCourtText(h.solutionText, h.date) }),
         },
         requiresReview: newHearing === null,
         suggestedReminderDate: newHearing?.date ?? null,

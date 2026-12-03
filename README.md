@@ -218,7 +218,10 @@ hosted project must enable it as well (Authentication → Multi-Factor).
 Each case page has **Datele instanței** (court record): subject, stage, category
 and every hearing with the court's short outcome (e.g. “Amână pronunţarea”) and
 its longer text, from the last complete check. Records saved before 2 December
-2026 show the short outcome after the next complete check. Party lists are not shown. Court-written summaries can still name people.
+2026 show the short outcome after the next complete check. Party lists are not shown.
+After a postponement, if no next hearing is listed yet, the record shows the date
+given in the court's text (e.g. "Amână pronunţarea la data de …") as information
+only. It never becomes a deadline or reminder. Court-written summaries can still name people.
 
 **Public-data test mode** (development only) tries the app with real public
 cases. The portal's HTTPS address fails (error 525), so this mode uses plain

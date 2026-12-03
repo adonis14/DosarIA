@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { logServerError } from "@/lib/errors";
+import { nextDateInCourtText } from "@/lib/court-text-date";
 import type { CourtRecord } from "@/lib/shared-types";
 import { uuid } from "@/lib/validation";
 import type { AuthContext } from "@/server/context";
@@ -86,10 +87,17 @@ const StoredRecordSchema = z.object({
       time: z.string().nullish().transform((v) => v ?? null),
       panel: z.string().nullish().transform((v) => v ?? null),
       outcomeLabel: z.string().nullish().transform((v) => v ?? null),
+      solutionType: z.string().nullish().transform((v) => v ?? null),
       solutionText: z.string().nullish().transform((v) => v ?? null),
     }),
   ),
 });
+
+/** See CourtRecord.textDate: only after a postponement that is the latest hearing listed. */
+function unlistedTextDate(hearings: { date: string; solutionType: string | null; solutionText: string | null }[]): string | null {
+  const latest = hearings.reduce<(typeof hearings)[number] | null>((a, h) => (!a || h.date >= a.date ? h : a), null);
+  return latest?.solutionType === "postponement" ? nextDateInCourtText(latest.solutionText, latest.date) : null;
+}
 
 /** The last complete court record (RLS: readable cases only), or null if there is none. */
 export async function getLatestCourtRecord(ctx: AuthContext, caseId: string): Promise<CourtRecord | null> {
@@ -110,7 +118,15 @@ export async function getLatestCourtRecord(ctx: AuthContext, caseId: string): Pr
     return null;
   }
   const parsed = StoredRecordSchema.safeParse(data?.data);
-  return data && parsed.success ? { provider: data.provider, fetchedAt: data.fetched_at, ...parsed.data } : null;
+  if (!data || !parsed.success) return null;
+  const { hearings, ...rest } = parsed.data;
+  return {
+    provider: data.provider,
+    fetchedAt: data.fetched_at,
+    ...rest,
+    hearings: hearings.map((h) => ({ date: h.date, time: h.time, panel: h.panel, outcomeLabel: h.outcomeLabel, solutionText: h.solutionText })),
+    textDate: unlistedTextDate(hearings),
+  };
 }
 
 export type CheckScheduleRow = { next_check_at: string; reason: string };

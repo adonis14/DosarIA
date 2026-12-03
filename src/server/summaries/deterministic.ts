@@ -56,16 +56,19 @@ export function summarizeDeterministically(event: DetectedEvent): Omit<EventSumm
       const nextRo = fmt(roDate, d.new_date);
       const nextEn = fmt(enDate, d.new_date);
       const sol = quote(d.solution_text);
+      // Only when no new hearing is listed: the date the court's own text gives.
+      const textRo = !nextRo && fmt(roDate, d.text_date) ? ` Textul instanței menționează data de ${fmt(roDate, d.text_date)}.` : "";
+      const textEn = !nextEn && fmt(enDate, d.text_date) ? ` The court's text mentions ${fmt(enDate, d.text_date)}.` : "";
       if (d.postponed === "ruling") {
         // The source does not say what the next date is for, so neither do we.
         return {
-          ro: `La termenul din ${prevRo} instanța a amânat pronunțarea${sol ? ` („${sol}”)` : ""}.${nextRo ? ` Următoarea dată afișată este ${nextRo}.` : " Nu este afișată încă o dată nouă."}`,
-          en: `At the hearing of ${prevEn} the court postponed its ruling${sol ? ` ("${sol}")` : ""}.${nextEn ? ` The next date shown is ${nextEn}.` : " No new date is shown yet."}`,
+          ro: `La termenul din ${prevRo} instanța a amânat pronunțarea${sol ? ` („${sol}”)` : ""}.${nextRo ? ` Următoarea dată afișată este ${nextRo}.` : " Nu este afișată încă o dată nouă în lista de ședințe."}${textRo}`,
+          en: `At the hearing of ${prevEn} the court postponed its ruling${sol ? ` ("${sol}")` : ""}.${nextEn ? ` The next date shown is ${nextEn}.` : " No new date is listed yet."}${textEn}`,
         };
       }
       return {
-        ro: `La termenul din ${prevRo} instanța a amânat cauza${sol ? ` („${sol}”)` : ""}.${nextRo ? ` Noul termen este ${nextRo}.` : " Noul termen nu este încă afișat."}`,
-        en: `At the hearing of ${prevEn} the court postponed the case${sol ? ` ("${sol}")` : ""}.${nextEn ? ` The new hearing date is ${nextEn}.` : " The new hearing date is not shown yet."}`,
+        ro: `La termenul din ${prevRo} instanța a amânat cauza${sol ? ` („${sol}”)` : ""}.${nextRo ? ` Noul termen este ${nextRo}.` : " Noul termen nu este încă afișat."}${textRo}`,
+        en: `At the hearing of ${prevEn} the court postponed the case${sol ? ` ("${sol}")` : ""}.${nextEn ? ` The new hearing date is ${nextEn}.` : " The new hearing date is not shown yet."}${textEn}`,
       };
     }
     case "hearing_scheduled": {

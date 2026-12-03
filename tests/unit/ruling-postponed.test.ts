@@ -114,7 +114,10 @@ describe("updates", () => {
   it("without a new date, it still needs review and says no date is shown", () => {
     const [event] = changes(pending, [{ data: "2026-12-02", solutie: "Amână pronunţarea" }]);
     expect(event).toMatchObject({ type: "hearing_postponed", requiresReview: true, details: { postponed: "ruling", new_date: null } });
-    expect(summarizeDeterministically(event).ro).toContain("a amânat pronunțarea („Amână pronunţarea”). Nu este afișată încă o dată nouă.");
+    expect(summarizeDeterministically(event).ro).toContain(
+      "a amânat pronunțarea („Amână pronunţarea”). Nu este afișată încă o dată nouă în lista de ședințe.",
+    );
+    expect(event.details.text_date).toBeNull(); // the short outcome alone gives no date
   });
 
   it("a postponed case keeps its wording and label", () => {

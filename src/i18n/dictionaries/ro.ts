@@ -705,6 +705,8 @@ export const ro: Dictionary = {
     noOutcome: "Nicio soluție publicată.",
     panel: "Complet",
     showOlder: "Afișați ședințele mai vechi ({count})",
+    textDate:
+      "Dată menționată în textul instanței: {date}. Nu apare încă în lista de ședințe, deci nu este confirmată; verificați pe portal.",
   },
 
   errors: {

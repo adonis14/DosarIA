@@ -55,6 +55,11 @@ export type CourtRecord = {
   lastModifiedAtSource: string | null;
   /** Oldest first, as stored. */
   hearings: CourtRecordHearing[];
+  /**
+   * The next date written in the latest hearing's postponement text, when no
+   * later hearing is listed yet (YYYY-MM-DD). Information only.
+   */
+  textDate: string | null;
 };
 
 export type MfaEnrollment = { factorId: string; qrCode: string; secret: string };

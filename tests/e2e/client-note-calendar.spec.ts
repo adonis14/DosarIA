@@ -135,6 +135,52 @@ test("a postponed ruling is named correctly, and the court record shows the shor
   await logout(page);
 });
 
+test("the court record shows a date written in the court's text, as unconfirmed information", async ({ page }) => {
+  const w = world();
+  const now = new Date().toISOString();
+  const data = {
+    courtCaseNumber: "x",
+    courtName: "Tribunalul București",
+    subject: null,
+    stage: "Apel",
+    status: "În curs",
+    category: null,
+    parties: [],
+    lastModifiedAtSource: null,
+    hearings: [
+      {
+        date: "2099-11-18",
+        time: "14:00",
+        panel: "C1",
+        solutionType: "postponement",
+        outcomeLabel: "Amână pronunţarea",
+        solutionText: "Amână pronunţarea la data de 02.12.2099 (sintetic).",
+      },
+    ],
+  };
+  const { error } = await adminClient().rpc("record_monitoring_run", {
+    p_case_id: w.caseA2,
+    p_organization_id: w.orgA,
+    p_triggered_by: null as unknown as string,
+    p_trigger_type: "scheduled",
+    p_provider: "mock",
+    p_started_at: now,
+    p_finished_at: now,
+    p_outcome: "no_changes",
+    p_snapshot: { source_reference: "mock://e2e-text-date", fetched_at: now, completeness: "complete", content_hash: canonicalHash(data), data },
+  });
+  expect(error).toBeNull();
+
+  await login(page, w.users.lawyerA2);
+  await page.goto(`/cases/${w.caseA2}`);
+  await expect(page.getByTestId("court-text-date")).toHaveText(
+    "Dată menționată în textul instanței: 02 decembrie 2099. Nu apare încă în lista de ședințe, deci nu este confirmată; verificați pe portal.",
+  );
+  // Information only: the date appears nowhere else on the page (no reminder, no hearing).
+  await expect(page.getByText("02 decembrie 2099")).toHaveCount(1);
+  await logout(page);
+});
+
 test("the calendar link is shown once, serves a calendar, and stops working when turned off", async ({ page }) => {
   const w = world();
   await login(page, w.users.lawyerA2);

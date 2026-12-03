@@ -710,6 +710,7 @@ export const en = {
     noOutcome: "No outcome published.",
     panel: "Panel",
     showOlder: "Show older hearings ({count})",
+    textDate: "Date mentioned in the court's text: {date}. It is not listed as a hearing yet, so it is not confirmed; check the portal.",
   },
 
   errors: {

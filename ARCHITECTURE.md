@@ -253,6 +253,16 @@ is used only if the short one does not say. Summaries and client notes read
 Older records do not have it. Their next complete check saves a new snapshot, but
 `detectChanges()` does not compare this field, so it creates no update.
 
+### Date written in the court's text
+
+The portal can show the next date in a postponement text ("… la data de
+17.12.2026") before listing it as a hearing. `nextDateInCourtText()` accepts a
+date only after "la"/"pentru", if it is a real date between 1 and 366 days after
+the hearing, and if it is the only such date. A postponement with no next
+hearing stores it as `details.text_date` for the summary. The court record works
+it out from the latest saved hearing, so older records show it without another
+check. It is information only: no reminder, deadline or alert is created from it.
+
 ### Court record
 
 `getLatestCourtRecord()` reads the latest complete snapshot through the
